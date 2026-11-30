@@ -1,0 +1,1098 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TANGELO · TNGLO</title>
+<style>
+:root{
+  --orange:#FF8C00;
+  --orange-soft:#fff4e8;
+  --ink:#000000;
+  --charcoal:#424242;
+  --gray:#757E9E;
+  --soft:#f7f7f7;
+  --line:#e7e7e7;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:#fff}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:var(--ink);color:#fff;font-weight:700;transition:transform .15s ease,opacity .15s ease,border-color .15s ease}
+button:active{transform:scale(.98)}
+button.light{background:#fff;color:var(--ink);border:1px solid var(--line)}
+button.orange{background:var(--orange);color:#fff}
+
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .brand{display:inline-flex;align-items:center;gap:8px;font-size:21px;font-weight:900;letter-spacing:-0.8px;text-decoration:none;color:inherit}
+header .brand span{color:var(--orange)}
+header input{flex:1;min-width:180px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+
+main{max-width:1200px;margin:auto;padding:18px}
+section.page{display:none}
+section.page.active{display:block}
+
+.hero{background:linear-gradient(125deg,#fff6eb 0%,#ffffff 65%);border-radius:22px;padding:30px;margin:10px 0 24px;border:1px solid #f2e2ce}
+.hero h1{font-size:clamp(30px,5vw,52px);margin:0 0 8px;letter-spacing:-2px}
+.muted{color:#666}
+.sectionTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 10px}
+
+.categoryrow,.toolbar{display:flex;gap:8px;overflow:auto;padding:6px 0}
+.categoryrow button,.toolbar button{white-space:nowrap;background:#fff;color:var(--charcoal);border:1px solid var(--line)}
+.categoryrow button.active,.toolbar button.active{border-color:var(--orange);color:var(--orange);background:var(--orange-soft)}
+
+.rack{margin:18px 0 30px;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#fafafa 0%,#ffffff 28%)}
+.rail{height:12px;background:linear-gradient(#383838,#d9dce2 38%,#757E9E 60%,#424242);box-shadow:0 4px 8px rgba(0,0,0,.14);position:relative;z-index:4}
+.rail:before,.rail:after{content:"";position:absolute;top:0;width:12px;height:28px;background:linear-gradient(90deg,#666,#d0d4dc,#424242);border-radius:0 0 4px 4px}
+.rail:before{left:14px}
+.rail:after{right:14px}
+
+.rackScroll{display:flex;gap:18px;overflow-x:auto;padding:0 16px 22px;scroll-snap-type:x proximity;touch-action:pan-y pinch-zoom;scrollbar-width:thin}
+.product{width:196px;flex:0 0 196px;scroll-snap-align:start;cursor:grab;user-select:none;touch-action:pan-y pinch-zoom;background:var(--soft);border:1px solid #efefef;border-radius:16px;padding:0 8px 12px;position:relative}
+.product.dragging{z-index:6;cursor:grabbing;border-color:var(--orange);box-shadow:0 12px 24px rgba(0,0,0,.12)}
+
+.hanging{height:242px;position:relative;display:flex;align-items:flex-start;justify-content:center;padding-top:0;transform-origin:50% 6px;will-change:transform}
+.hanger{position:absolute;top:0;width:142px;height:56px;z-index:3;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.16))}
+.hanger svg{width:100%;height:100%;display:block}
+
+.garment{position:absolute;top:37px;width:154px;height:198px;z-index:2;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(0,0,0,.14))}
+.garment img{width:100%;height:100%;object-fit:contain;display:block}
+
+.cardInfo{padding:4px 4px 0}
+.cardInfo small{color:#666}
+.cardInfo h3{font-size:14px;margin:4px 0;line-height:1.25}
+.prices{color:var(--orange);font-weight:900;font-size:15px}
+
+.admin{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}
+.productList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.itemrow{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.itemrow img{width:56px;height:65px;object-fit:contain}
+
+.colorQtyBox{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft);margin:8px 0 12px}
+.colorQtyRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #ececec;flex-wrap:wrap}
+.colorQtyRow:last-child{border-bottom:0}
+.colorQtyControls{display:flex;align-items:center;gap:6px}
+.colorQtyControls select{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.colorQtyControls input{width:72px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;text-align:center}
+
+.cartfloat{position:fixed;right:16px;bottom:16px;z-index:20;box-shadow:0 6px 20px rgba(255,140,0,.32)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.48);z-index:30;display:none;align-items:center;justify-content:center;padding:12px}
+.modal.open{display:flex}
+.modalbox{background:#fff;border-radius:20px;max-width:510px;width:100%;max-height:90vh;overflow:auto;padding:18px;border:1px solid var(--line)}
+
+.paletteGrid{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 14px}
+.colorPick{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;font-size:11px;cursor:pointer}
+.colorPick input{position:absolute;opacity:0;pointer-events:none}
+.colorDot{width:32px;height:32px;border-radius:50%;border:2px solid #ccc;transition:transform .15s ease}
+.colorPick input:checked+.colorDot{outline:3px solid var(--orange);outline-offset:2px;transform:scale(1.06)}
+
+.designCard{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;background:var(--soft)}
+.designCard img{max-width:100%;max-height:140px;object-fit:contain}
+.cartline{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}
+.note{font-size:12px;color:#666}
+.badge{display:inline-block;background:var(--orange-soft);color:var(--orange);padding:4px 10px;border-radius:99px;font-size:12px;font-weight:800}
+.menuSelect{padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.diagBox{background:#fff8f0;border:1px solid #ffd8a8;color:#7a3e00;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:12px;display:none}
+.diagBox.show{display:block}
+footer{padding:25px;text-align:center;color:#666;border-top:1px solid var(--line);margin-top:24px}
+
+@media(max-width:600px){
+  header{gap:8px}
+  main{padding:12px}
+  .product{width:170px;flex-basis:170px}
+  .hanging{height:224px}
+  .garment{top:35px;width:142px;height:182px}
+  .hero{padding:22px}
+}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="#inicio" onclick="go('inicio');return false;">
+    <svg width="28" height="28" viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="18" cy="19" r="13" fill="none" stroke="#000" stroke-width="2.2"/>
+      <path d="M18 6 C18 2 23 3 22 7" fill="none" stroke="#424242" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M18 6 C23 4 27 7 25 11 C22 11 19 9 18 6 Z" fill="#757E9E"/>
+      <path d="M24 12 L13 24" stroke="#000" stroke-width="2" stroke-linecap="round"/>
+      <path d="M11 21 C15 17 22 18 25 22" fill="none" stroke="#FF8C00" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <span>TAN<span>GELO</span></span>
+  </a>
+  <input id="search" placeholder="Buscar prendas, telas, combos..." oninput="renderCatalog()">
+  <select class="menuSelect" id="jump" onchange="go(this.value)">
+    <option value="">Ir a sección…</option>
+    <option value="inicio">Inicio</option>
+    <option value="novedades">Novedades</option>
+    <option value="productos">Productos</option>
+    <option value="proceso">Proceso de pedido</option>
+    <option value="envios">Cotizador de envíos</option>
+    <option value="rastreo">Rastreo</option>
+    <option value="contacto">Contacto</option>
+    <option value="pedido-personalizado">Subir mi diseño / pedido</option>
+  </select>
+  <button class="light" id="adminBtn" onclick="toggleAdmin()">Administrador</button>
+</header>
+
+<main>
+<div id="runtimeDiag" class="diagBox"></div>
+
+<section class="page active" id="inicio">
+  <div class="hero">
+    <span class="badge">MAYORISTA TNGLO · MEDELLÍN</span>
+    <h1>Moda urbana.<br><span style="color:var(--orange)">Precios especiales.</span></h1>
+    <p>Arma tu surtido desde 6 prendas, combina telas, colores y tallas (S a XL), y compra directo desde Medellín.</p>
+    <button class="orange" onclick="go('productos')">Ver catálogo</button>
+  </div>
+  <div class="sectionTitle"><h2>Compra por categoría</h2><button class="light" onclick="go('productos')">Ver todo</button></div>
+  <div id="homeCategories" class="categoryrow"></div>
+  <div class="sectionTitle"><h2>Productos destacados</h2><button class="light" onclick="go('productos')">Explorar productos</button></div>
+  <div id="homeFeatured" class="rack"><div class="rail"></div><div class="rackScroll"></div></div>
+  <div class="sectionTitle"><h2>Últimas novedades</h2><button class="light" onclick="go('novedades')">Ver novedades</button></div>
+  <div id="homeNews" class="grid"></div>
+  <div class="grid">
+    <div class="admin"><h3>Compra mayorista</h3><p>Combina mínimo 6 prendas surtidas para activar la tarifa mayorista en toda tu bolsa.</p><button class="light" onclick="go('proceso')">Cómo comprar</button></div>
+    <div class="admin"><h3>Envíos nacionales</h3><p>Cotizador automático con tarifas de referencia nacional desde Medellín sin necesidad de cargar datos previos.</p><button class="light" onclick="go('envios')">Cotizar envío</button></div>
+    <div class="admin"><h3>Rastrea tu pedido</h3><p>Consulta el estado de tu pedido con tu referencia o guía.</p><button class="light" onclick="go('rastreo')">Rastrear</button></div>
+  </div>
+</section>
+
+<section class="page" id="novedades">
+  <div class="hero"><h1>Novedades</h1><p>Lo nuevo de Tangelo.</p></div>
+  <div id="newsArea"></div>
+</section>
+
+<section class="page" id="productos">
+  <div class="sectionTitle">
+    <div>
+      <h1>Productos</h1>
+      <p class="muted">Prendas colgadas en nuestros rieles. Tallas disponibles: <b>S a XL</b> (por el momento no manejamos XXL ni XXXL en ninguna referencia por su mayor costo).</p>
+    </div>
+    <span class="badge">Mínimo mayorista: 6</span>
+  </div>
+  <div id="cats" class="categoryrow"></div>
+  <div class="toolbar">
+    <button onclick="sortProducts('rec')" class="active" id="sortRec">Recomendados</button>
+    <button onclick="sortProducts('pop')" id="sortPop">Más populares</button>
+    <button onclick="sortProducts('price')" id="sortPrice">Precio ↑↓</button>
+  </div>
+  <div id="catalog"></div>
+</section>
+
+<section class="page" id="proceso">
+  <div class="hero">
+    <h1>Cómo comprar</h1>
+    <ol>
+      <li>Selecciona las prendas, telas, colores (con talla y cantidad por cada color elegido) en tallas de <b>S a XL</b>.</li>
+      <li>Combina referencias libremente hasta completar 6 prendas.</li>
+      <li>Desde 6 prendas se aplica la tarifa mayorista a toda la bolsa.</li>
+      <li>Consulta el cotizador automático de envíos desde Medellín.</li>
+      <li>Envía tu pedido por WhatsApp para confirmación.</li>
+    </ol>
+    <p class="note">Nota de tallaje: todas nuestras referencias se manejan de la talla <b>S</b> a la <b>XL</b>; las tallas XXL y XXXL tienen un costo considerablemente mayor y no se manejan por el momento en ninguna referencia.</p>
+  </div>
+</section>
+
+<section class="page" id="envios">
+  <div class="hero">
+    <h1>Cotizador automático de envíos</h1>
+    <p>Origen: Medellín, Antioquia. Cotiza automáticamente según departamento, ciudad/municipio y volumen de prendas (o cantidad en tu bolsa) usando tarifas base de referencia nacional configuradas en el cotizador.</p>
+  </div>
+  <div class="admin">
+    <div class="grid">
+      <label class="field">Departamento
+        <select id="shipDept" onchange="onShipDeptChange()">
+          <option value="Antioquia">Antioquia</option>
+          <option value="Cundinamarca">Cundinamarca</option>
+          <option value="Valle del Cauca">Valle del Cauca</option>
+          <option value="Atlántico">Atlántico</option>
+          <option value="Santander">Santander</option>
+          <option value="Risaralda">Risaralda</option>
+          <option value="Caldas">Caldas</option>
+          <option value="Bolívar">Bolívar</option>
+          <option value="Otro departamento">Otro departamento (nacional)</option>
+        </select>
+      </label>
+      <label class="field">Municipio / Ciudad
+        <input id="shipCity" value="Medellín" placeholder="Ej. Medellín, Bogotá, Cali" oninput="quoteShipping()">
+      </label>
+      <label class="field">Cantidad / Tipo de pedido
+        <select id="shipType" onchange="quoteShipping()">
+          <option value="auto">Automático según bolsa (actual o base 6 prendas)</option>
+          <option value="small">Pedido pequeño (1–5 prendas)</option>
+          <option value="wholesale">Mayorista (6–12 prendas)</option>
+          <option value="bulk">Pedido grande (13+ prendas)</option>
+        </select>
+      </label>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+      <button class="orange" onclick="quoteShipping()">Calcular cotización automática</button>
+      <button class="light" onclick="useCartQtyForQuote()">Usar prendas de mi bolsa (<span id="quoteCartUnits">0</span>)</button>
+    </div>
+    <div id="shipResults"></div>
+    <p class="note">Estimación automática de referencia nacional desde Medellín basada en rangos de peso/volumen de paquetes textiles y transportadoras habituales (Envía, Inter Rapidísimo, Servientrega). No reemplaza la guía oficial ni el cálculo exacto por peso/volumen en ventanilla o portal de cada transportadora.</p>
+  </div>
+</section>
+
+<section class="page" id="rastreo">
+  <div class="hero"><h1>Rastreo de pedido</h1><p>Consulta tu estado usando la referencia que Tangelo te haya proporcionado.</p></div>
+  <div class="admin">
+    <label class="field">Número de pedido o referencia<input id="trackInput" placeholder="Ej. TNG-1234"></label>
+    <button onclick="trackOrder()">Consultar</button>
+    <div id="trackResult"></div>
+  </div>
+</section>
+
+<section class="page" id="pedido-personalizado">
+  <div class="hero"><h1>Tu pedido personalizado</h1><p>Sube tus diseños de estampado, indica colores, tallas (<b>S a XL</b>) y cantidades. Agrega varios diseños al mismo pedido.</p></div>
+  <div class="admin">
+    <label class="field">Nombre<input id="customName" placeholder="Tu nombre"></label>
+    <label class="field">WhatsApp de contacto<input id="customPhone" placeholder="Tu número"></label>
+    <label class="field">Ciudad / destino<input id="customDestination" placeholder="Ciudad y departamento"></label>
+    <div id="designLines"></div>
+    <button class="light" onclick="addDesignLine()">+ Agregar otro diseño</button>
+    <label class="field">Indicaciones generales<textarea id="customNotes" rows="3" placeholder="Describe estampados, ubicación del diseño, tipo de tela u otros detalles"></textarea></label>
+    <button class="orange" onclick="submitCustomOrder()">Enviar pedido personalizado</button>
+    <p class="note">Las imágenes quedan guardadas en este navegador. WhatsApp recibe el resumen y los nombres de archivo; tendrás que adjuntar las fotos manualmente en el chat.</p>
+  </div>
+</section>
+
+<section class="page" id="contacto">
+  <div class="hero"><h1>Contacto</h1><p>¿Tienes dudas sobre disponibilidad, pedidos o envíos?</p><div id="contactInfo"></div></div>
+</section>
+
+<section class="page" id="gestion">
+  <div class="hero"><h1>Administración</h1><p>Panel de prueba local. Los cambios se guardan en este navegador.</p><button class="light" onclick="toggleAdmin(false)">Vista comprador</button></div>
+  <div class="admin">
+    <h2>Productos</h2>
+    <div class="grid">
+      <label class="field">Nombre<input id="pName"></label>
+      <label class="field">Categoría<select id="pCat"></select></label>
+      <label class="field">Precio detal<input id="pRetail" type="number"></label>
+      <label class="field">Precio mayorista<input id="pWholesale" type="number"></label>
+      <label class="field">Stock<input id="pStock" type="number" value="20"></label>
+      <label class="field">Imagen<input id="pImage" type="file" accept="image/*"></label>
+    </div>
+    <label class="field">Colores disponibles para esta prenda</label>
+    <div id="productPalette" class="paletteGrid"></div>
+    <label class="field">Descripción<input id="pDesc"></label>
+    <button class="orange" onclick="saveProduct()">Guardar prenda</button>
+    <div id="adminProductList" class="productList" style="margin-top:12px"></div>
+  </div>
+  <div class="admin">
+    <h2>Secciones y categorías</h2>
+    <div class="grid">
+      <label class="field">Nueva categoría<input id="newCat"></label>
+      <button onclick="addCategory()">Agregar categoría</button>
+      <label class="field">Novedades<input id="newsInput" placeholder="Texto de novedad"></label>
+      <button onclick="addNews()">Publicar novedad</button>
+    </div>
+    <div id="catAdmin"></div>
+  </div>
+  <div class="admin">
+    <h2>Tarifas personalizadas opcionales</h2>
+    <p class="note">Si registras una tarifa para un destino, el cotizador también la incluirá junto con las estimaciones automáticas.</p>
+    <div class="grid">
+      <label class="field">Municipio<input id="rateCity"></label>
+      <label class="field">Departamento<input id="rateDept"></label>
+      <label class="field">Transportadora<input id="rateCarrier"></label>
+      <label class="field">Precio estimado<input id="ratePrice" type="number"></label>
+      <label class="field">Tiempo<input id="rateTime" placeholder="2–4 días hábiles"></label>
+    </div>
+    <button onclick="addRate()">Guardar tarifa</button>
+    <div id="rateAdmin"></div>
+  </div>
+  <div class="admin">
+    <h2>Pedidos y rastreo</h2>
+    <div class="grid">
+      <label class="field">Referencia<input id="orderRef"></label>
+      <label class="field">Estado<select id="orderStatus"><option>Pedido recibido</option><option>Pago confirmado</option><option>En preparación</option><option>Enviado / en ruta</option><option>Entregado</option></select></label>
+      <label class="field">Transportadora<input id="orderCarrier"></label>
+      <label class="field">Guía<input id="orderGuide"></label>
+    </div>
+    <button onclick="saveTracking()">Guardar estado</button>
+  </div>
+  <div class="admin">
+    <h2>Paleta general de colores</h2>
+    <p class="note">Activa los tonos que manejas; después selecciona los disponibles para cada producto.</p>
+    <div id="globalPalette" class="paletteGrid"></div>
+    <div class="grid">
+      <label class="field">Nombre de nuevo color<input id="newColorName" placeholder="Ej. Verde oliva"></label>
+      <label class="field">Muestra<input id="newColorHex" type="color" value="#6b7652"></label>
+    </div>
+    <button onclick="addPaletteColor()">Agregar color</button>
+  </div>
+  <div class="admin"><h2>Pedidos personalizados recibidos en este navegador</h2><div id="customOrdersAdmin"></div></div>
+  <div class="admin">
+    <h2>WhatsApp de pedidos y respaldo</h2>
+    <p><b>+57 320 502 7134</b></p>
+    <p class="note">Número fijo configurado para recibir pedidos de Tangelo.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="light" onclick="exportData()">Exportar JSON</button>
+      <button class="light" onclick="resetDemoCatalog()">Restablecer catálogo inicial</button>
+    </div>
+    <label class="field">Importar JSON<input type="file" accept=".json" onchange="importData(event)"></label>
+  </div>
+</section>
+</main>
+
+<footer>TANGELO · TNGLO · Medellín, Colombia · Tallas S–XL</footer>
+
+<button class="cartfloat orange" onclick="openCart()">Bolsa (<span id="cartCount">0</span>) · <span id="cartTotal">$0</span></button>
+
+<div class="modal" id="productModal">
+  <div class="modalbox">
+    <button class="light" onclick="closeModal()" style="float:right">Cerrar</button>
+    <div id="productDetail"></div>
+  </div>
+</div>
+
+<div class="modal" id="cartModal">
+  <div class="modalbox">
+    <button class="light" onclick="closeCart()" style="float:right">Cerrar</button>
+    <h2>Tu bolsa</h2>
+    <div id="cartItems"></div>
+    <div id="cartSummary"></div>
+    <div class="grid">
+      <label class="field">Nombre<input id="customerName"></label>
+      <label class="field">Teléfono<input id="customerPhone"></label>
+      <label class="field">Destino<input id="customerDestination"></label>
+    </div>
+    <button class="orange" onclick="checkout()">Enviar pedido por WhatsApp</button>
+  </div>
+</div>
+
+<script>
+window.addEventListener("error", function(ev){
+  const box = document.getElementById("runtimeDiag");
+  if(box){
+    box.classList.add("show");
+    box.textContent = "Aviso técnico detectado: " + (ev.message || "Error de script") + " (línea " + (ev.lineno || "?") + ").";
+  }
+});
+
+const categories = ["Combos","Camisetas Dama","Camisetas Hombre","Buzos Dama","Buzos Hombre","Conjuntos Dama","Conjuntos Hombre"];
+const SIZES = ["S","M","L","XL"];
+const FIXED_WA = "573205027134";
+const STORAGE_KEY = "tnglo_stable_v7";
+
+const demo = [
+  ["Combo x6 Surtido Urbano","Combos",195000,150000,["Negro","Blanco","Gris ratón","Café"],88,"Paquete inicial de 6 prendas surtidas · Tallas S a XL"],
+  ["Básica Hombre Algodón","Camisetas Hombre",32000,25000,["Negro","Blanco","Gris claro","Rojo","Azul rey"],92,"Corte regular clásico · Básica H · Tallas S a XL"],
+  ["Básica Dama Algodón","Camisetas Dama",29000,22000,["Blanco","Negro","Palo de rosa","Lila","Azul cielo"],91,"Corte regular clásico · Básica D · Tallas S a XL"],
+  ["Básica Algodón Licrado","Camisetas Hombre",45000,35000,["Negro","Blanco","Gris ratón","Café"],95,"Algodón licrado · Tallas S a XL"],
+  ["Camiseta Tela Catar (Gruesa)","Camisetas Hombre",62000,50000,["Negro","Gris ratón","Azul oscuro","Café"],96,"Tela Catar gruesa · Tallas S a XL"],
+  ["Chompa Algodón Perchado","Buzos Hombre",78000,65000,["Negro","Gris ratón","Azul oscuro","Café"],94,"Algodón perchado · Tallas S a XL"],
+  ["Chompa Tela Burda","Buzos Dama",72000,60000,["Negro","Gris claro","Palo de rosa","Lila"],89,"Tela burda · Tallas S a XL"],
+  ["Buzo Cuello Redondo Burda","Buzos Hombre",68000,55000,["Negro","Azul oscuro","Gris claro","Rojo"],90,"Cuello redondo en tela burda · Tallas S a XL"],
+  ["Buzo Cuello Redondo Perchado","Buzos Dama",73000,60000,["Negro","Mantequilla","Guayaba","Gris ratón"],93,"Cuello redondo en algodón perchado · Tallas S a XL"],
+  ["Jogger Tela Burda","Conjuntos Hombre",56000,45000,["Negro","Gris ratón","Azul oscuro"],87,"Jogger en tela burda · Tallas S a XL"],
+  ["Conjunto Jogger + Chompa Burda","Conjuntos Hombre",112000,95000,["Negro","Gris ratón","Azul oscuro","Café"],97,"Combina color superior e inferior · Tallas S a XL"],
+  ["Conjunto Jogger + Buzo Perchado","Conjuntos Dama",114000,95000,["Negro","Gris claro","Palo de rosa","Mantequilla"],94,"Combina color superior e inferior en perchado · Tallas S a XL"]
+];
+
+const DEFAULT_PALETTE = [
+  {name:"Negro",hex:"#111111"},{name:"Blanco",hex:"#FFFFFF"},{name:"Gris claro",hex:"#C8C8C8"},
+  {name:"Gris ratón",hex:"#777777"},{name:"Rojo",hex:"#E53935"},{name:"Azul rey",hex:"#1749B8"},
+  {name:"Azul oscuro",hex:"#17233D"},{name:"Mantequilla",hex:"#F1E5B8"},{name:"Azul petróleo",hex:"#176B78"},
+  {name:"Azul turquesa",hex:"#39B8C4"},{name:"Azul cielo",hex:"#87CEEB"},{name:"Lila",hex:"#B7A1D9"},
+  {name:"Palo de rosa",hex:"#D9A0A7"},{name:"Guayaba",hex:"#E98B83"},{name:"Barbie",hex:"#E83E8C"},
+  {name:"Fucsia",hex:"#D50078"},{name:"Café",hex:"#70452F"}
+];
+
+let palette = DEFAULT_PALETTE.map(c => ({...c, active: true}));
+let customOrders = [], colorSelectionMap = {}, designCount = 0;
+let products = [], cart = [], cats = [], news = [], rates = [], tracking = {};
+let sort = "rec", priceUp = true, filter = "Todos", selected = null, shipChoice = null;
+let memoryStore = null;
+
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat("es-CO", {style: "currency", currency: "COP", maximumFractionDigits: 0}).format(Number(n) || 0);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sizeOptionsHTML = (sel="M") => SIZES.map(s => `<option value="${esc(s)}" ${s===sel?"selected":""}>${esc(s)}</option>`).join("");
+
+function buildDemoProducts(){
+  return demo.map((x, i) => ({
+    id: "d" + i,
+    name: x[0],
+    cat: x[1],
+    retail: x[2],
+    wholesale: x[3],
+    colors: x[4],
+    stock: 99,
+    pop: x[5],
+    image: "",
+    desc: x[6] || ""
+  }));
+}
+
+function hydrateState(d){
+  const obj = d && typeof d === "object" ? d : {};
+  products = Array.isArray(obj.products) && obj.products.length ? obj.products : buildDemoProducts();
+  cats = Array.isArray(obj.cats) && obj.cats.length ? obj.cats : categories.slice();
+  cart = Array.isArray(obj.cart) ? obj.cart : [];
+  news = Array.isArray(obj.news) ? obj.news : [];
+  rates = Array.isArray(obj.rates) ? obj.rates : [];
+  tracking = obj.tracking && typeof obj.tracking === "object" ? obj.tracking : {};
+  palette = Array.isArray(obj.palette) && obj.palette.length ? obj.palette : DEFAULT_PALETTE.map(c => ({...c, active: true}));
+  customOrders = Array.isArray(obj.customOrders) ? obj.customOrders : [];
+}
+
+function load(){
+  try{
+    const raw = window.localStorage ? window.localStorage.getItem(STORAGE_KEY) : null;
+    if(raw){
+      hydrateState(JSON.parse(raw));
+      return;
+    }
+  }catch(e){}
+  hydrateState(memoryStore || {});
+}
+
+function persist(){
+  const snapshot = {products, cats, cart, news, rates, tracking, wa: FIXED_WA, palette, customOrders};
+  memoryStore = snapshot;
+  try{
+    if(window.localStorage){
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+    }
+  }catch(e){}
+}
+
+function resetDemoCatalog(){
+  products = buildDemoProducts();
+  cats = categories.slice();
+  persist();
+  renderCatalog();
+  renderAdmin();
+  renderHome();
+  alert("Catálogo inicial restablecido.");
+}
+
+function go(id){
+  if(!id)return;
+  document.querySelectorAll("section.page").forEach(s => s.classList.remove("active"));
+  const target = $(id);
+  if(target)target.classList.add("active");
+  if($("jump"))$("jump").value = "";
+  if(id === "productos")renderCatalog();
+  if(id === "envios"){updateQuoteCartUnits(); quoteShipping();}
+  if(id === "novedades" || id === "contacto")renderAdmin();
+  try{window.scrollTo({top: 0, behavior: "smooth"});}catch(e){window.scrollTo(0, 0);}
+}
+
+const ADMIN_TEST_CODE = "TNGLO-ADMIN";
+function toggleAdmin(force){
+  const isAdmin = document.body.classList.contains("adminMode");
+  const on = force === false ? false : !isAdmin;
+  if(on && !isAdmin){
+    const pin = prompt("Código de administrador (temporal):");
+    if(pin !== ADMIN_TEST_CODE){alert("Código incorrecto."); return;}
+  }
+  document.body.classList.toggle("adminMode", on);
+  if(on){renderAdmin(); go("gestion");}
+  else go("inicio");
+}
+
+function hangerSVG(){
+  return `<svg viewBox="0 0 160 62" aria-hidden="true">
+    <defs>
+      <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#8f98b2"/>
+        <stop offset="50%" stop-color="#424242"/>
+        <stop offset="100%" stop-color="#1f1f1f"/>
+      </linearGradient>
+      <linearGradient id="woodGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#cc9663"/>
+        <stop offset="60%" stop-color="#b98352"/>
+        <stop offset="100%" stop-color="#87592f"/>
+      </linearGradient>
+    </defs>
+    <path d="M80 2 C80 -2 92 -1 92 6 C92 13 82 15 80 24" fill="none" stroke="url(#metalGrad)" stroke-width="4.2" stroke-linecap="round"/>
+    <circle cx="80" cy="25" r="4.5" fill="url(#metalGrad)"/>
+    <path d="M80 25 L18 49 Q13 51 20 53 L140 53 Q147 51 142 49 L80 25 Z" fill="url(#woodGrad)" stroke="#6e4724" stroke-width="1.3" stroke-linejoin="round"/>
+    <line x1="28" y1="53" x2="132" y2="53" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function garmentSVG(p, color){
+  const c = color || "#e5e7eb";
+  const isLight = ["#ffffff","#f1e5b8","#c8c8c8","#87ceeb","#d9a0a7","#e5e7eb"].includes(c.toLowerCase());
+  const inkColor = isLight ? "#222222" : "#ffffff";
+  return `<svg viewBox="0 0 180 210" class="garment" aria-hidden="true">
+    <path d="M62 12 L42 20 L16 54 L38 72 L51 60 L47 194 Q90 205 133 194 L129 60 L142 72 L164 54 L138 20 L118 12 Q105 32 90 33 Q75 32 62 12 Z" fill="${c}" stroke="#777" stroke-width="1.4"/>
+    <path d="M62 12 Q75 33 90 33 Q105 33 118 12" fill="none" stroke="#666" stroke-width="2"/>
+    <path d="M51 60 L47 194 M129 60 L133 194" stroke="#000" stroke-opacity=".14" stroke-width="1.2"/>
+    <text x="90" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="${inkColor}" letter-spacing="1">TNGLO</text>
+  </svg>`;
+}
+
+function cardHTML(p){
+  const visual = p.image ? `<div class="garment"><img src="${p.image}" alt="${esc(p.name)}"></div>` : garmentSVG(p);
+  return `<article class="product" data-id="${esc(p.id)}" onclick="handleProductClick(event,'${esc(p.id)}')">
+    <div class="hanging">
+      <div class="hanger">${hangerSVG()}</div>
+      ${visual}
+    </div>
+    <div class="cardInfo">
+      <small>${esc(p.cat)}</small>
+      <h3>${esc(p.name)}</h3>
+      <div class="prices">${money(p.wholesale)} <small style="color:#666;font-weight:600">mayorista 6+</small></div>
+      <small>Detal ${money(p.retail)} · Tallas S–XL</small>
+      <p class="note">${(p.colors || []).slice(0, 4).map(esc).join(" · ")}</p>
+    </div>
+  </article>`;
+}
+
+function renderCatalog(){
+  const q = ($("search")?.value || "").toLowerCase().trim();
+  const list = products.filter(p => (filter === "Todos" || p.cat === filter) && (!q || (p.name + p.cat + (p.desc || "")).toLowerCase().includes(q)));
+  if(sort === "pop")list.sort((a, b) => (b.pop || 0) - (a.pop || 0));
+  if(sort === "price")list.sort((a, b) => priceUp ? a.wholesale - b.wholesale : b.wholesale - a.wholesale);
+
+  if($("cats")){
+    $("cats").innerHTML = `<button class="${filter === "Todos" ? "active" : ""}" onclick="setFilter('Todos')">Todos</button>` +
+      cats.map(c => `<button class="${filter === c ? "active" : ""}" onclick="setFilter('${esc(c)}')">${esc(c)}</button>`).join("");
+  }
+
+  if($("catalog")){
+    $("catalog").innerHTML = cats.map(c => {
+      const items = list.filter(p => p.cat === c);
+      return items.length ? `<div class="sectionTitle"><h2>${esc(c)}</h2><small>${items.length} diseños</small></div><div class="rack"><div class="rail"></div><div class="rackScroll">${items.map(cardHTML).join("")}</div></div>` : "";
+    }).join("") || "<p>No hay productos que coincidan con la búsqueda o filtro.</p>";
+  }
+
+  setupDrag();
+}
+
+function renderHome(){
+  if(!$("homeCategories"))return;
+  $("homeCategories").innerHTML = cats.map(c => `<button onclick="filter='${esc(c)}';go('productos');renderCatalog()">${esc(c)}</button>`).join("");
+  const featuredScroll = $("homeFeatured")?.querySelector(".rackScroll");
+  if(featuredScroll)featuredScroll.innerHTML = products.slice(0, 6).map(cardHTML).join("");
+  if($("homeNews")){
+    $("homeNews").innerHTML = (news.length ? news.slice(0, 3) : [
+      "Tallas disponibles de S a XL en todas las referencias",
+      "Talla y cantidad independientes por cada color que elijas",
+      "Cotizador automático de envíos desde Medellín"
+    ]).map(n => `<div class="admin"><b>${esc(n)}</b></div>`).join("");
+  }
+  setupDrag();
+}
+
+function setFilter(f){filter = f; renderCatalog();}
+function sortProducts(s){
+  sort = s;
+  if(s === "price")priceUp = !priceUp;
+  ["sortRec","sortPop","sortPrice"].forEach(id => $(id)?.classList.remove("active"));
+  if(s === "rec")$("sortRec")?.classList.add("active");
+  if(s === "pop")$("sortPop")?.classList.add("active");
+  if(s === "price")$("sortPrice")?.classList.add("active");
+  renderCatalog();
+}
+
+const dragStates = new WeakMap();
+const suppressClick = new WeakMap();
+
+function handleProductClick(ev, id){
+  if(suppressClick.get(ev.currentTarget)){
+    suppressClick.set(ev.currentTarget, false);
+    return;
+  }
+  openProduct(id);
+}
+
+function setupDrag(){
+  document.querySelectorAll(".product").forEach(card => {
+    const hangerEl = card.querySelector(".hanging");
+    if(!hangerEl)return;
+
+    let state = dragStates.get(card);
+    if(!state){
+      state = {angle: 0, vel: 0, rafId: null, active: false, moved: false, startX: 0, startY: 0, lastX: 0, scrollStart: 0, scroller: null};
+      dragStates.set(card, state);
+    }
+
+    const applyTransform = () => {hangerEl.style.transform = `rotate(${state.angle.toFixed(2)}deg)`;};
+
+    const startSpring = () => {
+      if(state.rafId)cancelAnimationFrame(state.rafId);
+      const stiffness = 0.09, damping = 0.82;
+      const step = () => {
+        if(state.active)return;
+        const force = -stiffness * state.angle;
+        state.vel = (state.vel + force) * damping;
+        state.angle += state.vel;
+        if(Math.abs(state.angle) < 0.06 && Math.abs(state.vel) < 0.06){
+          state.angle = 0; state.vel = 0; applyTransform(); state.rafId = null; return;
+        }
+        applyTransform();
+        state.rafId = requestAnimationFrame(step);
+      };
+      state.rafId = requestAnimationFrame(step);
+    };
+
+    card.onpointerdown = (e) => {
+      if(e.pointerType === "mouse" && e.button !== 0)return;
+      if(state.rafId){cancelAnimationFrame(state.rafId); state.rafId = null;}
+      state.active = true; state.moved = false;
+      state.startX = e.clientX; state.startY = e.clientY; state.lastX = e.clientX;
+      state.scroller = card.closest(".rackScroll");
+      state.scrollStart = state.scroller ? state.scroller.scrollLeft : 0;
+      card.setPointerCapture?.(e.pointerId);
+    };
+
+    card.onpointermove = (e) => {
+      if(!state.active)return;
+      const dx = e.clientX - state.startX, dy = e.clientY - state.startY;
+      if(!state.moved && (Math.abs(dx) > 7 || Math.abs(dy) > 7)){
+        if(Math.abs(dx) >= Math.abs(dy)){state.moved = true; card.classList.add("dragging");}
+        else{state.active = false; return;}
+      }
+      if(!state.moved)return;
+      const stepDx = e.clientX - state.lastX; state.lastX = e.clientX;
+      if(state.scroller)state.scroller.scrollLeft = state.scrollStart - dx;
+      const targetAngle = Math.max(-18, Math.min(18, -dx * 0.18));
+      state.vel = (targetAngle - state.angle) * 0.35 - stepDx * 0.08;
+      state.angle = targetAngle;
+      applyTransform();
+    };
+
+    const onUp = (e) => {
+      if(!state.active)return;
+      state.active = false; card.classList.remove("dragging");
+      if(state.moved){suppressClick.set(card, true); setTimeout(() => suppressClick.set(card, false), 50);}
+      card.releasePointerCapture?.(e.pointerId);
+      startSpring();
+    };
+    card.onpointerup = onUp;
+    card.onpointercancel = onUp;
+  });
+}
+
+function paletteForProduct(p){
+  return (p.colors && p.colors.length ? p.colors : palette.filter(c => c.active !== false).map(c => c.name))
+    .map(n => palette.find(c => c.name === n) || {name: n, hex: "#cccccc"});
+}
+
+function colorChoices(list, chosen, handler){
+  return `<div class="paletteGrid">${list.map(c => `<label class="colorPick">
+    <input type="checkbox" ${chosen.includes(c.name) ? "checked" : ""} onchange="${handler}('${esc(c.name)}',this.checked)">
+    <span class="colorDot" style="background:${c.hex};${c.hex.toLowerCase() === "#ffffff" ? "border:2px solid #999" : ""}"></span>
+    <span>${esc(c.name)}</span>
+  </label>`).join("")}</div>`;
+}
+
+function renderColorQuantitiesPlaceholder(){
+  return `<div class="colorQtyBox"><p class="note" style="margin:0">Selecciona uno o más colores arriba para elegir talla y cantidad por cada color.</p></div>`;
+}
+
+function renderColorQuantities(){
+  const box = $("perColorQtyContainer");
+  if(!box)return;
+  const chosen = Object.keys(colorSelectionMap);
+  if(!chosen.length){
+    box.innerHTML = renderColorQuantitiesPlaceholder();
+    return;
+  }
+  box.innerHTML = `<div class="colorQtyBox">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+      <span style="font-size:12px;font-weight:800">Talla y cantidad por color seleccionado:</span>
+      <button type="button" class="light" style="padding:4px 8px;font-size:11px" onclick="applyFirstColorSizeToAll()">Igualar tallas</button>
+    </div>
+    ${chosen.map(name => {
+      const entry = colorSelectionMap[name] || {size: "M", qty: 1};
+      return `<div class="colorQtyRow">
+        <span><b>${esc(name)}</b></span>
+        <div class="colorQtyControls">
+          <select aria-label="Talla para ${esc(name)}" onchange="setColorSize('${esc(name)}',this.value)">${sizeOptionsHTML(entry.size)}</select>
+          <input type="number" min="1" aria-label="Cantidad para ${esc(name)}" value="${Math.max(1, Number(entry.qty) || 1)}" onchange="setColorQty('${esc(name)}',this.value)">
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+function setColorSize(name, sz){
+  if(!SIZES.includes(sz))return;
+  if(!colorSelectionMap[name])colorSelectionMap[name] = {size: "M", qty: 1};
+  colorSelectionMap[name].size = sz;
+}
+
+function setColorQty(name, val){
+  if(!colorSelectionMap[name])colorSelectionMap[name] = {size: "M", qty: 1};
+  colorSelectionMap[name].qty = Math.max(1, parseInt(val, 10) || 1);
+}
+
+function applyFirstColorSizeToAll(){
+  const keys = Object.keys(colorSelectionMap);
+  if(!keys.length)return;
+  const baseSize = colorSelectionMap[keys[0]]?.size || "M";
+  keys.forEach(k => {colorSelectionMap[k].size = baseSize;});
+  renderColorQuantities();
+}
+
+function toggleProductColor(name, on){
+  if(on){
+    if(!(name in colorSelectionMap))colorSelectionMap[name] = {size: "M", qty: 1};
+  }else{
+    delete colorSelectionMap[name];
+  }
+  renderColorQuantities();
+}
+
+function openProduct(id){
+  selected = products.find(p => p.id === id);
+  if(!selected)return;
+  colorSelectionMap = {};
+  const colors = paletteForProduct(selected);
+  const isSet = selected.cat.toLowerCase().includes("conjunto");
+
+  $("productDetail").innerHTML = `
+    <h2>${esc(selected.name)}</h2>
+    ${selected.image ? `<img src="${selected.image}" style="height:220px;width:100%;object-fit:contain" alt="${esc(selected.name)}">` : `<div style="display:flex;justify-content:center;height:210px;position:relative">${garmentSVG(selected)}</div>`}
+    <p class="muted">${esc(selected.desc || "")}</p>
+    <h3>${money(selected.wholesale)} mayorista (6+) · ${money(selected.retail)} detal</h3>
+    ${isSet ? `<p>En conjuntos puedes elegir colores diferentes para la parte superior e inferior:</p>
+      <label class="field">Color superior<select id="setTop">${colors.map(c => `<option>${esc(c.name)}</option>`).join("")}</select></label>
+      <label class="field">Color inferior<select id="bottomColor">${colors.map(c => `<option>${esc(c.name)}</option>`).join("")}</select></label>
+      <button type="button" class="light" style="margin-top:8px" onclick="$('bottomColor').value=$('setTop').value">Igualar colores</button>
+      <label class="field">Talla del conjunto (S a XL)<select id="setSize">${sizeOptionsHTML("M")}</select></label>
+      <label class="field">Cantidad del conjunto<input id="setQuantity" type="number" min="1" value="1"></label>` :
+      `<p>Selecciona uno o varios colores y define la talla y cantidad para cada color</p>
+      ${colorChoices(colors, [], "toggleProductColor")}
+      <div id="perColorQtyContainer">${renderColorQuantitiesPlaceholder()}</div>`}
+    <p class="note" style="margin:6px 0 0">Tallas disponibles: <b>S a XL</b>. Por el momento no manejamos XXL ni XXXL en ninguna referencia ya que son mucho más costosas.</p>
+    <button type="button" class="orange" style="margin-top:12px;width:100%" onclick="addToCart()">Agregar a la bolsa</button>`;
+
+  if(!isSet)renderColorQuantities();
+  $("productModal").classList.add("open");
+}
+
+function closeModal(){$("productModal").classList.remove("open")}
+
+function addToCart(){
+  if(!selected)return;
+  const isSet = selected.cat.toLowerCase().includes("conjunto");
+
+  if(isSet){
+    const size = $("setSize")?.value || "M";
+    if(!SIZES.includes(size))return alert("Solo manejamos tallas de S a XL.");
+    const n = Math.max(1, parseInt($("setQuantity")?.value, 10) || 1);
+    const comboColor = `${$("setTop").value}/${$("bottomColor").value}`;
+    const key = selected.id + "|" + comboColor + "|" + size;
+    const it = cart.find(x => x.key === key);
+    if(it)it.qty += n;
+    else cart.push({key, id: selected.id, name: selected.name, cat: selected.cat, color: comboColor, size, qty: n, retail: selected.retail, wholesale: selected.wholesale, image: selected.image});
+  }else{
+    const chosenColors = Object.keys(colorSelectionMap);
+    if(!chosenColors.length)return alert("Selecciona al menos un color.");
+    chosenColors.forEach(c => {
+      const entry = colorSelectionMap[c] || {size: "M", qty: 1};
+      const size = SIZES.includes(entry.size) ? entry.size : "M";
+      const n = Math.max(1, parseInt(entry.qty, 10) || 1);
+      const key = selected.id + "|" + c + "|" + size;
+      const it = cart.find(x => x.key === key);
+      if(it)it.qty += n;
+      else cart.push({key, id: selected.id, name: selected.name, cat: selected.cat, color: c, size, qty: n, retail: selected.retail, wholesale: selected.wholesale, image: selected.image});
+    });
+  }
+  persist();
+  updateCart();
+  updateQuoteCartUnits();
+  closeModal();
+}
+
+function units(){return cart.reduce((n, x) => n + x.qty, 0)}
+function totals(){
+  const wholesale = units() >= 6;
+  return cart.reduce((n, x) => n + (wholesale ? x.wholesale : x.retail) * x.qty, 0);
+}
+function savings(){
+  if(units() < 6)return 0;
+  return cart.reduce((n, x) => n + Math.max(0, x.retail - x.wholesale) * x.qty, 0);
+}
+function updateCart(){
+  $("cartCount").textContent = units();
+  $("cartTotal").textContent = money(totals());
+}
+function updateQuoteCartUnits(){
+  if($("quoteCartUnits"))$("quoteCartUnits").textContent = units();
+}
+
+function openCart(){
+  const isWh = units() >= 6;
+  $("cartItems").innerHTML = cart.length ? cart.map(x => `<div class="cartline">
+    <div><b>${esc(x.name)}</b><div class="note">${esc(x.color)} · Talla ${esc(x.size)} · ${x.qty} und · ${money(isWh ? x.wholesale : x.retail)} c/u</div></div>
+    <div><b>${money((isWh ? x.wholesale : x.retail) * x.qty)}</b> <button type="button" class="light" onclick="removeItem('${esc(x.key)}')">×</button></div>
+  </div>`).join("") : "<p class='note'>Tu bolsa está vacía. Agrega mínimo 6 prendas surtidas.</p>";
+
+  $("cartSummary").innerHTML = `
+    <h3>${units()} prendas · ${isWh ? "Tarifa mayorista activa" : "Tarifa detal"}</h3>
+    <h2>Total productos: ${money(totals())}</h2>
+    ${isWh && savings() > 0 ? `<p style="color:var(--orange);font-weight:700">Ahorro mayorista: ${money(savings())}</p>` : ""}
+    ${shipChoice ? `<p>Envío estimado: ${money(shipChoice.price)} · ${esc(shipChoice.carrier)} (${esc(shipChoice.city)})</p>` : ""}
+    <p class="note">${units() < 6 ? `Te faltan ${6 - units()} prendas para activar la tarifa mayorista.` : "Tarifa mayorista aplicada a toda la bolsa."}</p>`;
+  $("cartModal").classList.add("open");
+}
+
+function closeCart(){$("cartModal").classList.remove("open")}
+function removeItem(k){cart = cart.filter(x => x.key !== k); persist(); updateCart(); updateQuoteCartUnits(); openCart()}
+
+function checkout(){
+  if(units() < 6)return alert("Completa el mínimo de 6 prendas surtidas para enviar pedido mayorista.");
+  const lines = [
+    "PEDIDO TANGELO (TNGLO)",
+    "Cliente: " + ($("customerName").value || "No indicado"),
+    "Teléfono: " + ($("customerPhone").value || "No indicado"),
+    "Destino: " + ($("customerDestination").value || "No indicado"),
+    ""
+  ];
+  cart.forEach(x => lines.push(`${x.name} | ${x.color} | Talla ${x.size} | Cant: ${x.qty} | ${money(x.wholesale * x.qty)}`));
+  lines.push("Productos: " + money(totals()));
+  if(shipChoice)lines.push("Envío estimado: " + shipChoice.carrier + " · " + money(shipChoice.price) + " · " + shipChoice.city);
+  lines.push("TOTAL ESTIMADO: " + money(totals() + (shipChoice?.price || 0)));
+  window.open("https://wa.me/" + FIXED_WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+}
+
+function onShipDeptChange(){
+  const dept = $("shipDept")?.value || "Antioquia";
+  const cityInput = $("shipCity");
+  if(cityInput){
+    const defaults = {
+      "Antioquia": "Medellín",
+      "Cundinamarca": "Bogotá",
+      "Valle del Cauca": "Cali",
+      "Atlántico": "Barranquilla",
+      "Santander": "Bucaramanga",
+      "Risaralda": "Pereira",
+      "Caldas": "Manizales",
+      "Bolívar": "Cartagena",
+      "Otro departamento": "Ciudad principal"
+    };
+    cityInput.value = defaults[dept] || "";
+  }
+  quoteShipping();
+}
+
+function useCartQtyForQuote(){
+  if($("shipType"))$("shipType").value = "auto";
+  quoteShipping();
+}
+
+function resolveEffectiveQty(){
+  const mode = $("shipType")?.value || "auto";
+  if(mode === "small")return 3;
+  if(mode === "wholesale")return 8;
+  if(mode === "bulk")return 16;
+  return units() > 0 ? units() : 6;
+}
+
+function computeAutoQuotes(dept, city, qty){
+  const normCity = (city || "").toLowerCase().trim();
+  const normDept = (dept || "").toLowerCase().trim();
+  const isMedArea = normCity.includes("medell") || normCity.includes("envig") || normCity.includes("saban") || normCity.includes("bello") || normCity.includes("itag");
+  const isAntioquia = !isMedArea && (normDept.includes("antioq") || ["rionegro","apartado","turbo","caucasia","marinilla","la ceja","copacabana","caldas"].some(m => normCity.includes(m)));
+  const isMainHub = ["bogot","cali","barranquilla","bucaramanga","pereira","manizales","cartagena","cucuta","ibague","santa marta","monteria","neiva","villavicencio","pasto"].some(h => normCity.includes(h));
+
+  let zoneMult = 1.45, daysLabel = "2–5 días hábiles", zoneLabel = "Ruta nacional";
+  if(isMedArea){
+    zoneMult = 0.62; daysLabel = "Mismo día / 1 día hábil"; zoneLabel = "Área Metropolitana Medellín";
+  }else if(isAntioquia){
+    zoneMult = 0.82; daysLabel = "1–2 días hábiles"; zoneLabel = "Departamento de Antioquia";
+  }else if(isMainHub){
+    zoneMult = 1.15; daysLabel = "2–4 días hábiles"; zoneLabel = "Ciudad principal nacional";
+  }
+
+  const tierBase = qty <= 5 ? 14500 : qty <= 12 ? 22000 : 34000;
+  const perExtraUnit = qty > 12 ? (qty - 12) * 1350 : 0;
+  const baseCost = Math.round(((tierBase + perExtraUnit) * zoneMult) / 500) * 500;
+
+  return [
+    {
+      carrier: "Envía (Estimado automático)",
+      price: Math.round((baseCost * 0.96) / 500) * 500,
+      time: daysLabel,
+      note: `${zoneLabel} · ~${qty} prenda(s)`
+    },
+    {
+      carrier: "Inter Rapidísimo (Estimado automático)",
+      price: baseCost,
+      time: daysLabel,
+      note: `${zoneLabel} · ~${qty} prenda(s)`
+    },
+    {
+      carrier: "Servientrega (Estimado automático)",
+      price: Math.round((baseCost * 1.06) / 500) * 500,
+      time: daysLabel,
+      note: `${zoneLabel} · ~${qty} prenda(s)`
+    }
+  ];
+}
+
+function quoteShipping(){
+  if(!$("shipResults"))return;
+  const dept = ($("shipDept")?.value || "Antioquia").trim();
+  const city = ($("shipCity")?.value || "Medellín").trim() || "Destino nacional";
+  const qty = resolveEffectiveQty();
+  const autoList = computeAutoQuotes(dept, city, qty);
+  const manualList = rates.filter(r =>
+    (!r.city || r.city.toLowerCase().includes(city.toLowerCase()) || city.toLowerCase().includes(r.city.toLowerCase())) &&
+    (!r.dept || r.dept.toLowerCase() === dept.toLowerCase())
+  ).map(r => ({
+    carrier: r.carrier + " (Tarifa configurada)",
+    price: Number(r.price) || 0,
+    time: r.time || "Tiempo por confirmar",
+    note: `${r.city}, ${r.dept}`
+  }));
+
+  const combined = [...manualList, ...autoList];
+  window.__lastShipQuotes = combined;
+
+  $("shipResults").innerHTML = `<p class="note" style="margin-top:12px">Cotización automática para <b>${esc(city)}</b> (${esc(dept)}) · Base de cálculo: <b>${qty} prenda(s)</b>:</p>` +
+    combined.map((r, i) => `<div class="itemrow">
+      <div style="flex:1"><b>${esc(r.carrier)}</b><p class="note">${esc(r.time)} · ${esc(r.note)}</p></div>
+      <b>${money(r.price)}</b>
+      <button type="button" class="orange" onclick="selectShipping(${i})">Elegir</button>
+    </div>`).join("");
+}
+
+function selectShipping(i){
+  const list = window.__lastShipQuotes || [];
+  const r = list[i];
+  if(!r)return;
+  const city = ($("shipCity")?.value || "").trim();
+  const dept = ($("shipDept")?.value || "").trim();
+  shipChoice = {...r, city, dept};
+  alert("Envío estimado seleccionado (" + r.carrier + " · " + money(r.price) + "). Se mostrará en tu bolsa.");
+  openCart();
+}
+
+function addRate(){
+  rates.push({city: $("rateCity").value.trim(), dept: $("rateDept").value.trim(), carrier: $("rateCarrier").value.trim(), price: Number($("ratePrice").value) || 0, time: $("rateTime").value});
+  persist(); renderAdmin(); alert("Tarifa guardada");
+}
+
+function renderAdmin(){
+  renderPalettes();
+  renderCustomOrders();
+  if($("pCat"))$("pCat").innerHTML = cats.map(c => `<option>${esc(c)}</option>`).join("");
+  if($("catAdmin"))$("catAdmin").innerHTML = cats.map(c => `<div class="itemrow"><span style="flex:1">${esc(c)}</span><button type="button" class="light" onclick="deleteCategory('${esc(c)}')">Eliminar</button></div>`).join("");
+  if($("rateAdmin"))$("rateAdmin").innerHTML = rates.map((r, idx) => `<div class="itemrow">${esc(r.city)}, ${esc(r.dept)} · ${esc(r.carrier)} · ${money(r.price)} <button type="button" class="light" onclick="deleteRate(${idx})">×</button></div>`).join("");
+  if($("adminProductList"))$("adminProductList").innerHTML = products.map(p => `<div class="itemrow">
+    ${p.image ? `<img src="${p.image}" alt="${esc(p.name)}">` : ""}
+    <div style="flex:1"><b>${esc(p.name)}</b><div class="note">${esc(p.cat)} · ${money(p.wholesale)}</div></div>
+    <button type="button" class="light" onclick="deleteProduct('${esc(p.id)}')">×</button>
+  </div>`).join("");
+  if($("contactInfo"))$("contactInfo").innerHTML = `<p>WhatsApp: +57 320 502 7134</p><p class="note">Origen: Medellín, Antioquia, Colombia · Tallas S a XL.</p>`;
+  if($("newsArea"))$("newsArea").innerHTML = news.map(n => `<div class="admin"><h3>${esc(n)}</h3></div>`).join("");
+}
+
+function deleteProduct(id){products = products.filter(p => p.id !== id); persist(); renderCatalog(); renderAdmin(); renderHome();}
+
+function renderPalettes(){
+  if($("globalPalette"))$("globalPalette").innerHTML = palette.map(c => `<label class="colorPick"><input type="checkbox" ${c.active !== false ? "checked" : ""} onchange="toggleGlobalColor('${esc(c.name)}',this.checked)"><span class="colorDot" style="background:${c.hex}"></span><span>${esc(c.name)}</span></label>`).join("");
+  if($("productPalette"))$("productPalette").innerHTML = palette.filter(c => c.active !== false).map(c => `<label class="colorPick"><input type="checkbox" value="${esc(c.name)}" checked><span class="colorDot" style="background:${c.hex}"></span><span>${esc(c.name)}</span></label>`).join("");
+}
+
+function toggleGlobalColor(name, on){const c = palette.find(x => x.name === name); if(c)c.active = on; persist(); renderPalettes();}
+function addPaletteColor(){
+  const name = $("newColorName").value.trim(), hex = $("newColorHex").value;
+  if(!name)return alert("Escribe el nombre del color.");
+  if(palette.some(c => c.name.toLowerCase() === name.toLowerCase()))return alert("Ese color ya existe.");
+  palette.push({name, hex, active: true});
+  persist(); renderAdmin(); $("newColorName").value = "";
+}
+
+function addDesignLine(){
+  designCount++; const id = designCount;
+  const colors = palette.map(c => `<option>${esc(c.name)}</option>`).join("");
+  $("designLines")?.insertAdjacentHTML("beforeend", `<div class="designCard" id="design${id}">
+    <h3>Diseño ${id}</h3>
+    <label class="field">Referencia / nombre del diseño<input class="dName" placeholder="Ej. Estampado frente"></label>
+    <label class="field">Imagen del diseño<input class="dImage" type="file" accept="image/*"></label>
+    <label class="field">Descripción<textarea class="dDesc" rows="2" placeholder="Describe el estampado y dónde debe ir"></textarea></label>
+    <label class="field">Colores<select class="dColors" multiple size="5">${colors}</select></label>
+    <div class="grid">
+      <label class="field">Talla (S a XL)<select class="dSize">${sizeOptionsHTML("M")}</select></label>
+      <label class="field">Cantidad<input class="dQty" type="number" min="1" value="1"></label>
+    </div>
+    <button type="button" class="light" style="margin-top:8px" onclick="$('design${id}').remove()">Quitar diseño</button>
+  </div>`);
+}
+
+function submitCustomOrder(){
+  const cards = [...document.querySelectorAll("#designLines .designCard")];
+  if(!cards.length)return alert("Agrega al menos un diseño.");
+  const order = {id: "TNG-" + Date.now(), name: $("customName").value.trim(), phone: $("customPhone").value.trim(), destination: $("customDestination").value.trim(), notes: $("customNotes").value.trim(), date: new Date().toLocaleString("es-CO"), designs: []};
+  let pending = cards.length;
+  cards.forEach(card => {
+    const file = card.querySelector(".dImage").files[0];
+    const d = {name: card.querySelector(".dName").value, description: card.querySelector(".dDesc").value, colors: [...card.querySelector(".dColors").selectedOptions].map(o => o.value), size: card.querySelector(".dSize").value, qty: Number(card.querySelector(".dQty").value) || 1, fileName: file?.name || "Sin imagen", image: ""};
+    const done = () => {order.designs.push(d); if(--pending === 0)finishCustomOrder(order)};
+    if(file){const r = new FileReader(); r.onload = () => {d.image = r.result; done()}; r.readAsDataURL(file)} else done();
+  });
+}
+
+function finishCustomOrder(o){
+  customOrders.unshift(o); persist(); renderCustomOrders();
+  const lines = ["PEDIDO PERSONALIZADO TANGELO", `Referencia: ${o.id}`, `Nombre: ${o.name}`, `Teléfono: ${o.phone}`, `Destino: ${o.destination}`, "", ...o.designs.map((d, i) => `DISEÑO ${i+1}: ${d.name || "Sin nombre"} | Archivo: ${d.fileName} | Descripción: ${d.description} | Colores: ${d.colors.join(", ")} | Talla: ${d.size} | Cantidad: ${d.qty}`), "", `Indicaciones: ${o.notes}`];
+  window.open("https://wa.me/" + FIXED_WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+  alert("Pedido guardado en este navegador con referencia " + o.id + ". Adjunta las imágenes en el chat de WhatsApp.");
+  $("designLines").innerHTML = ""; designCount = 0; addDesignLine();
+}
+
+function renderCustomOrders(){
+  if(!$("customOrdersAdmin"))return;
+  $("customOrdersAdmin").innerHTML = customOrders.length ? customOrders.map(o => `<div class="designCard"><b>${esc(o.id)} · ${esc(o.name)}</b><p>${esc(o.destination)} · ${esc(o.date)}</p>${o.designs.map(d => `<p>${esc(d.name)} · ${esc(d.fileName)} · Talla ${esc(d.size)} x ${d.qty} · ${esc(d.colors.join(", "))}</p>${d.image ? `<img src="${d.image}" alt="">` : ""}`).join("")}<button type="button" class="light" onclick="downloadOrder('${esc(o.id)}')">Descargar ficha</button></div>`).join("") : "Aún no hay pedidos personalizados guardados en este navegador.";
+}
+
+function downloadOrder(id){
+  const o = customOrders.find(x => x.id === id); if(!o)return;
+  const a = document.createElement("a"), b = new Blob([JSON.stringify(o, null, 2)], {type: "application/json"});
+  a.href = URL.createObjectURL(b); a.download = id + ".json"; a.click();
+}
+
+function saveProduct(){
+  const file = $("pImage").files[0];
+  const base = {id: "p" + Date.now(), name: $("pName").value.trim(), cat: $("pCat").value, retail: Number($("pRetail").value) || 0, wholesale: Number($("pWholesale").value) || 0, stock: Number($("pStock").value) || 0, colors: [...document.querySelectorAll("#productPalette input:checked")].map(x => x.value), desc: $("pDesc").value, image: "", pop: 0};
+  if(!base.name)return alert("Escribe nombre");
+  const finishSave = () => {
+    products.unshift(base); persist(); renderCatalog(); renderAdmin(); renderHome();
+    $("pName").value = ""; $("pDesc").value = ""; $("pImage").value = "";
+    alert("Producto guardado");
+  };
+  if(file){const reader = new FileReader(); reader.onload = () => {base.image = reader.result; finishSave()}; reader.readAsDataURL(file)}
+  else finishSave();
+}
+
+function addCategory(){const c = $("newCat").value.trim(); if(c && !cats.includes(c)){cats.push(c); persist(); renderAdmin(); renderCatalog(); renderHome(); $("newCat").value = ""}}
+function deleteCategory(c){if(products.some(p => p.cat === c))return alert("Esta categoría contiene productos. Mueve o elimina esos productos primero."); cats = cats.filter(x => x !== c); persist(); renderAdmin(); renderCatalog(); renderHome()}
+function addNews(){const n = $("newsInput").value.trim(); if(n){news.unshift(n); persist(); renderAdmin(); renderHome(); $("newsInput").value = ""}}
+function deleteRate(i){rates.splice(i, 1); persist(); renderAdmin()}
+function saveTracking(){const ref = $("orderRef").value.trim(); if(!ref)return alert("Ingresa referencia"); tracking[ref] = {status: $("orderStatus").value, carrier: $("orderCarrier").value, guide: $("orderGuide").value}; persist(); alert("Estado guardado")}
+function trackOrder(){const t = tracking[$("trackInput").value.trim()]; $("trackResult").innerHTML = t ? `<div class="admin"><b>${esc(t.status)}</b><p>${esc(t.carrier || "")} · Guía: ${esc(t.guide || "")}</p></div>` : "No encontramos esta referencia."}
+function exportData(){const blob = new Blob([JSON.stringify({products, cats, cart, news, rates, tracking, wa: FIXED_WA, palette, customOrders}, null, 2)], {type: "application/json"}), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "tangelo-backup.json"; a.click()}
+function importData(e){const f = e.target.files[0]; if(!f)return; const rd = new FileReader(); rd.onload = () => {try{const d = JSON.parse(rd.result); products = d.products || products; cats = d.cats || cats; cart = d.cart || cart; news = d.news || news; rates = d.rates || rates; tracking = d.tracking || tracking; palette = d.palette || palette; customOrders = d.customOrders || customOrders; persist(); renderCatalog(); renderAdmin(); renderHome(); updateCart(); updateQuoteCartUnits(); alert("Importación lista")}catch(err){alert("Archivo JSON no válido")}}; rd.readAsText(f)}
+
+function init(){
+  load();
+  renderCatalog();
+  renderAdmin();
+  renderHome();
+  updateCart();
+  updateQuoteCartUnits();
+  quoteShipping();
+  addDesignLine();
+  if(location.hash === "#gestion")toggleAdmin(true);
+}
+window.addEventListener("hashchange", () => {if(location.hash === "#gestion")toggleAdmin(true)});
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", init);
+}else{
+  init();
+}
+</script>
+</body>
+</html>
